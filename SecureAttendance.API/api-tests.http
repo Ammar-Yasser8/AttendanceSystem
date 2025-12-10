@@ -1,0 +1,109 @@
+### Authentication Endpoints
+
+# Login as Admin
+POST https://localhost:5001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@university.edu",
+  "password": "Admin@123"
+}
+
+###
+
+# Login as Doctor
+POST https://localhost:5001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "sara.mohamed@university.edu",
+  "password": "Doctor@123"
+}
+
+###
+
+# Login as Doctor 2
+POST https://localhost:5001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "khaled.ali@university.edu",
+  "password": "Doctor@123"
+}
+
+###
+
+### Session Management Endpoints
+
+# Start Session for CS101 (Requires Doctor/Admin Token)
+POST https://localhost:5001/api/sessions/start/CS101
+Authorization: Bearer YOUR_DOCTOR_TOKEN_HERE
+
+###
+
+# Start Session for CS202
+POST https://localhost:5001/api/sessions/start/CS202
+Authorization: Bearer YOUR_DOCTOR_TOKEN_HERE
+
+###
+
+# Generate QR Token for Session (Replace {sessionId} with actual ID)
+GET https://localhost:5001/api/sessions/3fa85f64-5717-4562-b3fc-2c963f66afa6/qr
+Authorization: Bearer YOUR_DOCTOR_TOKEN_HERE
+
+###
+
+# End Session (Replace {sessionId} with actual ID)
+POST https://localhost:5001/api/sessions/3fa85f64-5717-4562-b3fc-2c963f66afa6/end
+Authorization: Bearer YOUR_DOCTOR_TOKEN_HERE
+
+###
+
+### Attendance Endpoints
+
+# Submit Attendance (Requires Student Token)
+POST https://localhost:5001/api/attendance/submit
+Authorization: Bearer YOUR_STUDENT_TOKEN_HERE
+Content-Type: application/json
+
+{
+  "qrTokenPayload": "eyJzaWQiOiIzZmE4NWY2NC01NzE3LTQ1NjItYjNmYy0yYzk2M2Y2NmFmYTYiLCJ0cyI6MTczMzM2MTMwMH0=",
+  "qrTokenSignature": "hKp1xN8F7YqWzJk3mPLvN9Q2sR4tU6vW8xY0zA=="
+}
+
+###
+
+### Error Testing
+
+# Invalid Login - Wrong Password
+POST https://localhost:5001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@university.edu",
+  "password": "WrongPassword"
+}
+
+###
+
+# Invalid Login - Non-existent User
+POST https://localhost:5001/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "notexist@university.edu",
+  "password": "Admin@123"
+}
+
+###
+
+# Unauthorized - No Token
+POST https://localhost:5001/api/sessions/start/CS101
+
+###
+
+# Forbidden - Student trying to start session
+POST https://localhost:5001/api/sessions/start/CS101
+Authorization: Bearer YOUR_STUDENT_TOKEN_HERE
+
+###

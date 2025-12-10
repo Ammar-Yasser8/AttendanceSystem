@@ -1,0 +1,30 @@
+# Visual Studio
+.vs/
+[Oo]bj/
+[Bb]in/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio Code
+.vscode/
+
+# .NET Core
+*.swp
+*.*~
+project.lock.json
+.project
+.classpath
+artifacts/
+var/
+
+# Node.js / React
+node_modules/
+npm-debug.log
+yarn-error.log
+dist/
+build/
+.env
+.DS_Store
+Thumbs.db
