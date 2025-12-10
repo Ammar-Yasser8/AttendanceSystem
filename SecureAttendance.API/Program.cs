@@ -5,6 +5,8 @@ using Microsoft.IdentityModel.Tokens;
 using SecureAttendance.API.Data;
 using SecureAttendance.API.Services;
 using SecureAttendance.API.Utilities;
+using Fido2NetLib;
+using Microsoft.Extensions.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,15 +26,14 @@ builder.Services.AddMemoryCache();
 
 // FIDO2
 // FIDO2
-/*
+// FIDO2
 builder.Services.AddFido2(options =>
 {
-    options.ServerDomain = builder.Configuration["fido2:serverDomain"];
-    options.ServerName = builder.Configuration["fido2:serverName"];
-    options.Origins = builder.Configuration.GetSection("fido2:origins").Get<HashSet<string>>();
-    options.TimestampDriftTolerance = builder.Configuration.GetValue<int>("fido2:timestampDriftTolerance");
+    options.ServerDomain = "localhost"; // For local testing
+    options.ServerName = "Secure Attendance";
+    options.Origins = new HashSet<string> { "http://localhost:5173", "https://localhost:5173", "https://attendancesys.runasp.net" };
+    options.TimestampDriftTolerance = 300000; // 5 minutes
 });
-*/
 
 // CORS Configuration
 builder.Services.AddCors(options =>
@@ -77,11 +78,14 @@ builder.Services.AddAuthentication(options =>
 // Dependency Injection
 builder.Services.AddScoped<IFidoRepository, FidoRepository>();
 builder.Services.AddScoped<IAttendanceRepository, AttendanceRepository>();
+builder.Services.AddScoped<ICourseEnrollmentRepository, CourseEnrollmentRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ISessionService, SessionService>();
 builder.Services.AddScoped<IAttendanceService, AttendanceService>();
+builder.Services.AddScoped<IStatisticsService, StatisticsService>();
 builder.Services.AddScoped<IMockFidoService, MockFidoService>(); // Mock FIDO2 for testing
 builder.Services.AddSingleton<JwtTokenGenerator>();
+
 
 var app = builder.Build();
 

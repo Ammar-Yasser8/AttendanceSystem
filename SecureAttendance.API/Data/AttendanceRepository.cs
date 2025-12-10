@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -25,7 +26,7 @@ namespace SecureAttendance.API.Data
                 CourseID = courseId,
                 SessionDate = DateTime.UtcNow.Date,
                 StartTime = DateTime.UtcNow.TimeOfDay,
-                EndTime = DateTime.UtcNow.TimeOfDay.Add(TimeSpan.FromHours(2)), // Default 2 hours, logic can vary
+                EndTime = DateTime.UtcNow.AddHours(2).TimeOfDay, // Default 2 hours, handles day overflow correctly
                 IsActive = true
             };
 
@@ -39,6 +40,41 @@ namespace SecureAttendance.API.Data
             return await _context.Sessions
                 .Include(s => s.Course)
                 .FirstOrDefaultAsync(s => s.SessionID == sessionId);
+        }
+
+        public async Task<List<AttendanceRecord>> GetAttendanceBySessionIdAsync(Guid sessionId)
+        {
+            return await _context.AttendanceRecords
+                .Include(a => a.Student)
+                .Where(a => a.SessionID == sessionId)
+                .ToListAsync();
+        }
+
+        public async Task<List<AttendanceRecord>> GetAttendanceByStudentIdAsync(string studentId)
+        {
+            return await _context.AttendanceRecords
+                .Include(a => a.Session)
+                    .ThenInclude(s => s.Course)
+                .Where(a => a.StudentID == studentId)
+                .OrderByDescending(a => a.CheckInTime)
+                .ToListAsync();
+        }
+
+        public async Task<List<AttendanceRecord>> GetAttendanceByStudentAndCourseAsync(string studentId, string courseId)
+        {
+            return await _context.AttendanceRecords
+                .Include(a => a.Session)
+                    .ThenInclude(s => s.Course)
+                .Where(a => a.StudentID == studentId && a.Session.CourseID == courseId)
+                .OrderByDescending(a => a.CheckInTime)
+                .ToListAsync();
+        }
+
+        public async Task<int> GetAttendanceCountBySessionAsync(Guid sessionId)
+        {
+            return await _context.AttendanceRecords
+                .Where(a => a.SessionID == sessionId)
+                .CountAsync();
         }
 
         public async Task<bool> RecordAttendanceAsync(AttendanceRecord record)
@@ -74,5 +110,15 @@ namespace SecureAttendance.API.Data
                 await _context.SaveChangesAsync();
             }
         }
+        public async Task<Session> GetActiveSessionForInstructorAsync(string instructorId)
+        {
+            return await _context.Sessions
+                .Include(s => s.Course)
+                .Where(s => s.Course.InstructorID == instructorId && s.IsActive)
+                .OrderByDescending(s => s.SessionDate)
+                .ThenByDescending(s => s.StartTime)
+                .FirstOrDefaultAsync();
+        }
     }
+
 }

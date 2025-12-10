@@ -34,8 +34,10 @@ export default function LoginPage() {
 
             if (role === 'Student') {
                 navigate('/student/dashboard');
-            } else if (role === 'Doctor' || role === 'Admin') {
+            } else if (role === 'Doctor') {
                 navigate('/professor/dashboard');
+            } else if (role === 'Admin') {
+                navigate('/admin/dashboard');
             } else {
                 setError('Unknown role');
             }

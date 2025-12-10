@@ -33,5 +33,7 @@ namespace SecureAttendance.API.Models
         public string? Salt { get; set; }
 
         public bool IsActive { get; set; } = true;
+
+        public bool HasFingerprintRegistered { get; set; } = false;
     }
 }

@@ -24,6 +24,7 @@ This will create the database using Code-First approach instead of migrations.
 
 ---
 
+
 ### Option 2: Manual Table Creation
 
 **1. Open SQL Server Management Studio** or any SQL client

@@ -63,4 +63,4 @@ A comprehensive solution for managing student attendance using FIDO2/WebAuthn bi
 
 ## License
 
-[Your License Here]
+[]

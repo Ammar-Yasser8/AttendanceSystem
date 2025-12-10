@@ -17,7 +17,7 @@ namespace SecureAttendance.API.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "8.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -52,7 +52,7 @@ namespace SecureAttendance.API.Migrations
 
                     b.HasIndex("StudentID");
 
-                    b.ToTable("AttendanceRecords");
+                    b.ToTable("AttendanceRecords", (string)null);
                 });
 
             modelBuilder.Entity("SecureAttendance.API.Models.Course", b =>
@@ -78,7 +78,37 @@ namespace SecureAttendance.API.Migrations
 
                     b.HasIndex("InstructorID");
 
-                    b.ToTable("Courses");
+                    b.ToTable("Courses", (string)null);
+                });
+
+            modelBuilder.Entity("SecureAttendance.API.Models.CourseEnrollment", b =>
+                {
+                    b.Property<int>("EnrollmentID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EnrollmentID"));
+
+                    b.Property<string>("CourseID")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("EnrollmentDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("StudentID")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("EnrollmentID");
+
+                    b.HasIndex("CourseID");
+
+                    b.HasIndex("StudentID");
+
+                    b.ToTable("CourseEnrollments", (string)null);
                 });
 
             modelBuilder.Entity("SecureAttendance.API.Models.FingerprintTemplate", b =>
@@ -115,7 +145,7 @@ namespace SecureAttendance.API.Migrations
 
                     b.HasIndex("UserID");
 
-                    b.ToTable("FingerprintTemplates");
+                    b.ToTable("FingerprintTemplates", (string)null);
                 });
 
             modelBuilder.Entity("SecureAttendance.API.Models.Session", b =>
@@ -148,7 +178,7 @@ namespace SecureAttendance.API.Migrations
 
                     b.HasIndex("CourseID");
 
-                    b.ToTable("Sessions");
+                    b.ToTable("Sessions", (string)null);
                 });
 
             modelBuilder.Entity("SecureAttendance.API.Models.User", b =>
@@ -166,6 +196,9 @@ namespace SecureAttendance.API.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("HasFingerprintRegistered")
+                        .HasColumnType("bit");
 
                     b.Property<string>("HashedPassword")
                         .HasMaxLength(255)
@@ -193,7 +226,7 @@ namespace SecureAttendance.API.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
                 });
 
             modelBuilder.Entity("SecureAttendance.API.Models.AttendanceRecord", b =>
@@ -224,6 +257,25 @@ namespace SecureAttendance.API.Migrations
                         .IsRequired();
 
                     b.Navigation("Instructor");
+                });
+
+            modelBuilder.Entity("SecureAttendance.API.Models.CourseEnrollment", b =>
+                {
+                    b.HasOne("SecureAttendance.API.Models.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SecureAttendance.API.Models.User", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentID")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("SecureAttendance.API.Models.FingerprintTemplate", b =>

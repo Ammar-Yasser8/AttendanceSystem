@@ -1,11 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { adminService } from '../services/admin';
 import type { User, Course, RegisterUserRequest, CreateCourseRequest } from '../types';
-import { Users, BookOpen, Plus, Trash, Edit, X } from 'lucide-react';
+import { Users, BookOpen, Plus, Trash, Edit, X, Search, GraduationCap, Stethoscope, Shield } from 'lucide-react';
+
 import { useNavigate } from 'react-router-dom';
 
 export default function AdminDashboard() {
     const [activeTab, setActiveTab] = useState<'users' | 'courses'>('users');
+
+    // New State for Filters and Tabs
+    const [userRoleTab, setUserRoleTab] = useState<'Student' | 'Doctor' | 'Admin'>('Student');
+    const [userSearchQuery, setUserSearchQuery] = useState('');
+    const [courseSearchQuery, setCourseSearchQuery] = useState('');
+
     const [users, setUsers] = useState<User[]>([]);
     const [courses, setCourses] = useState<Course[]>([]);
     const [loading, setLoading] = useState(false);
@@ -132,6 +139,25 @@ export default function AdminDashboard() {
         setShowCourseModal(true);
     };
 
+    // Filtering Logic
+    const filteredUsers = users.filter(user => {
+        const matchesRole = user.role === userRoleTab;
+        const searchLower = userSearchQuery.toLowerCase();
+        const matchesSearch = user.firstName.toLowerCase().includes(searchLower) ||
+            user.lastName.toLowerCase().includes(searchLower) ||
+            user.userID.toLowerCase().includes(searchLower) ||
+            user.email.toLowerCase().includes(searchLower);
+        return matchesRole && matchesSearch;
+    });
+
+    const filteredCourses = courses.filter(course => {
+        const searchLower = courseSearchQuery.toLowerCase();
+        return course.courseName.toLowerCase().includes(searchLower) ||
+            (course.description && course.description.toLowerCase().includes(searchLower)) ||
+            course.courseID.toLowerCase().includes(searchLower);
+    });
+
+
     return (
         <div className="min-h-screen bg-gray-50 flex flex-col">
             {/* Header */}
@@ -167,56 +193,125 @@ export default function AdminDashboard() {
                     </nav>
                 </div>
 
-                {/* Actions Bar */}
-                <div className="mb-6 flex justify-between items-center">
-                    <h2 className="text-xl font-semibold text-gray-800">{activeTab === 'users' ? 'User Management' : 'Course Management'}</h2>
-                    <button
-                        onClick={() => activeTab === 'users' ? setShowUserModal(true) : setShowCourseModal(true)}
-                        className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 flex items-center"
-                    >
-                        <Plus className="w-5 h-5 mr-2" />
-                        Add {activeTab === 'users' ? 'User' : 'Course'}
-                    </button>
+                {/* Actions Bar & Search */}
+                <div className="mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center space-y-4 sm:space-y-0">
+                    <h2 className="text-xl font-semibold text-gray-800 flex items-center">
+                        {activeTab === 'users' ? 'User Management' : 'Course Management'}
+                    </h2>
+
+                    <div className="flex space-x-4 w-full sm:w-auto">
+                        {/* Search Input */}
+                        <div className="relative flex-1 sm:flex-initial">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Search className="h-5 w-5 text-gray-400" />
+                            </div>
+                            <input
+                                type="text"
+                                placeholder={`Search ${activeTab}...`}
+                                value={activeTab === 'users' ? userSearchQuery : courseSearchQuery}
+                                onChange={(e) => activeTab === 'users' ? setUserSearchQuery(e.target.value) : setCourseSearchQuery(e.target.value)}
+                                className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                            />
+                        </div>
+
+                        <button
+                            onClick={() => {
+                                if (activeTab === 'users') {
+                                    // Pre-select role based on active tab
+                                    setUserForm(prev => ({ ...prev, role: userRoleTab }));
+                                    setShowUserModal(true);
+                                } else {
+                                    setShowCourseModal(true);
+                                }
+                            }}
+                            className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 flex items-center whitespace-nowrap"
+                        >
+                            <Plus className="w-5 h-5 mr-2" />
+                            Add {activeTab === 'users' ? 'User' : 'Course'}
+                        </button>
+                    </div>
                 </div>
 
                 {/* Content Area */}
                 {loading ? (
                     <div>Loading...</div>
                 ) : (
-                    <div className="bg-white shadow overflow-hidden sm:rounded-md">
+                    <div>
                         {activeTab === 'users' ? (
-                            <ul className="divide-y divide-gray-200">
-                                {users.map((user) => (
-                                    <li key={user.userID} className="px-6 py-4 flex items-center justify-between">
-                                        <div>
-                                            <p className="text-sm font-medium text-gray-900">{user.firstName} {user.lastName}</p>
-                                            <p className="text-sm text-gray-500">{user.email}</p>
-                                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${user.role === 'Admin' ? 'bg-purple-100 text-purple-800' : user.role === 'Doctor' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
-                                                {user.role}
-                                            </span>
-                                        </div>
-                                        <div className="text-sm text-gray-500">ID: {user.userID}</div>
-                                    </li>
-                                ))}
-                                {users.length === 0 && <li className="px-6 py-4 text-gray-500 text-center">No users found.</li>}
-                            </ul>
+                            <>
+                                {/* User Role Sub-tabs */}
+                                <div className="mb-4">
+                                    <div className="sm:hidden">
+                                        <select
+                                            value={userRoleTab}
+                                            onChange={(e) => setUserRoleTab(e.target.value as any)}
+                                            className="block w-full focus:ring-blue-500 focus:border-blue-500 border-gray-300 rounded-md"
+                                        >
+                                            <option value="Student">Students</option>
+                                            <option value="Doctor">Doctors</option>
+                                            <option value="Admin">Admins</option>
+                                        </select>
+                                    </div>
+                                    <div className="hidden sm:block">
+                                        <nav className="flex space-x-4" aria-label="Tabs">
+                                            {[
+                                                { name: 'Students', role: 'Student', icon: GraduationCap },
+                                                { name: 'Doctors', role: 'Doctor', icon: Stethoscope },
+                                                { name: 'Admins', role: 'Admin', icon: Shield },
+                                            ].map((tab) => (
+                                                <button
+                                                    key={tab.name}
+                                                    onClick={() => setUserRoleTab(tab.role as any)}
+                                                    className={`${userRoleTab === tab.role
+                                                            ? 'bg-blue-100 text-blue-700'
+                                                            : 'text-gray-500 hover:text-gray-700'
+                                                        } px-3 py-2 font-medium text-sm rounded-md flex items-center transition-colors duration-150`}
+                                                >
+                                                    <tab.icon className={`-ml-0.5 mr-2 h-4 w-4 ${userRoleTab === tab.role ? 'text-blue-500' : 'text-gray-400'}`} />
+                                                    {tab.name}
+                                                </button>
+                                            ))}
+                                        </nav>
+                                    </div>
+                                </div>
+
+                                <div className="bg-white shadow overflow-hidden sm:rounded-md">
+                                    <ul className="divide-y divide-gray-200">
+                                        {filteredUsers.map((user) => (
+                                            <li key={user.userID} className="px-6 py-4 flex items-center justify-between">
+                                                <div>
+                                                    <p className="text-sm font-medium text-gray-900">{user.firstName} {user.lastName}</p>
+                                                    <p className="text-sm text-gray-500">{user.email}</p>
+                                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${user.role === 'Admin' ? 'bg-purple-100 text-purple-800' : user.role === 'Doctor' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'}`}>
+                                                        {user.role}
+                                                    </span>
+                                                </div>
+                                                <div className="text-sm text-gray-500">ID: {user.userID}</div>
+                                            </li>
+                                        ))}
+                                        {filteredUsers.length === 0 && <li className="px-6 py-4 text-gray-500 text-center">No {userRoleTab.toLowerCase()}s found matching your search.</li>}
+                                    </ul>
+                                </div>
+                            </>
                         ) : (
-                            <ul className="divide-y divide-gray-200">
-                                {courses.map((course) => (
-                                    <li key={course.courseID} className="px-6 py-4 flex items-center justify-between">
-                                        <div>
-                                            <p className="text-sm font-medium text-gray-900">{course.courseName} <span className="text-gray-400">({course.courseID})</span></p>
-                                            <p className="text-sm text-gray-500">{course.description}</p>
-                                            {course.instructorName && <p className="text-xs text-blue-500 mt-1">Instructor: {course.instructorName}</p>}
-                                        </div>
-                                        <div className="flex space-x-3">
-                                            <button onClick={() => openEditCourse(course)} className="text-blue-600 hover:text-blue-900"><Edit className="w-5 h-5" /></button>
-                                            <button onClick={() => handleDeleteCourse(course.courseID)} className="text-red-600 hover:text-red-900"><Trash className="w-5 h-5" /></button>
-                                        </div>
-                                    </li>
-                                ))}
-                                {courses.length === 0 && <li className="px-6 py-4 text-gray-500 text-center">No courses found.</li>}
-                            </ul>
+                            <div className="bg-white shadow overflow-hidden sm:rounded-md">
+                                <ul className="divide-y divide-gray-200">
+                                    {filteredCourses.map((course) => (
+                                        <li key={course.courseID} className="px-6 py-4 flex items-center justify-between">
+                                            <div>
+                                                <p className="text-sm font-medium text-gray-900">{course.courseName} <span className="text-gray-400">({course.courseID})</span></p>
+                                                <p className="text-sm text-gray-500">{course.description}</p>
+                                                {course.instructorName && <p className="text-xs text-blue-500 mt-1">Instructor: {course.instructorName}</p>}
+                                            </div>
+                                            <div className="flex space-x-3">
+                                                <button onClick={() => openEditCourse(course)} className="text-blue-600 hover:text-blue-900"><Edit className="w-5 h-5" /></button>
+                                                <button onClick={() => handleDeleteCourse(course.courseID)} className="text-red-600 hover:text-red-900"><Trash className="w-5 h-5" /></button>
+                                            </div>
+                                        </li>
+                                    ))}
+                                    {filteredCourses.length === 0 && <li className="px-6 py-4 text-gray-500 text-center">No courses found matching your search.</li>}
+                                </ul>
+                            </div>
                         )}
                     </div>
                 )}

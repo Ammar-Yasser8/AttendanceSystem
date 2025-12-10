@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SecureAttendance.API.Data;
 using SecureAttendance.API.DTOs;
 using SecureAttendance.API.Services;
 using SecureAttendance.API.Utilities;
@@ -11,17 +12,19 @@ namespace SecureAttendance.API.Controllers
 {
     [Route("api/attendance")]
     [ApiController]
-    [Authorize(Roles = "Student")]
     public class AttendanceController : ControllerBase
     {
         private readonly IAttendanceService _attendanceService;
+        private readonly IAttendanceRepository _attendanceRepository;
 
-        public AttendanceController(IAttendanceService attendanceService)
+        public AttendanceController(IAttendanceService attendanceService, IAttendanceRepository attendanceRepository)
         {
             _attendanceService = attendanceService;
+            _attendanceRepository = attendanceRepository;
         }
 
         [HttpPost("submit")]
+        [Authorize(Roles = "Student")]
         public async Task<IActionResult> SubmitAttendance([FromBody] AttendanceSubmitRequest request)
         {
             var studentId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -55,5 +58,54 @@ namespace SecureAttendance.API.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        [HttpGet("student/{studentId}")]
+        public async Task<IActionResult> GetStudentAttendance(string studentId)
+        {
+            try
+            {
+                var records = await _attendanceRepository.GetAttendanceByStudentIdAsync(studentId);
+                var response = records.Select(r => new
+                {
+                    attendanceId = r.AttendanceID,
+                    sessionId = r.SessionID,
+                    courseName = r.Session?.Course?.CourseName ?? "N/A",
+                    courseId = r.Session?.CourseID ?? "N/A",
+                    checkInTime = r.CheckInTime,
+                    validationMethod = r.ValidationMethod,
+                    sessionDate = r.Session?.SessionDate
+                });
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
+        [HttpGet("student/{studentId}/course/{courseId}")]
+        public async Task<IActionResult> GetStudentCourseAttendance(string studentId, string courseId)
+        {
+            try
+            {
+                var records = await _attendanceRepository.GetAttendanceByStudentAndCourseAsync(studentId, courseId);
+                var response = records.Select(r => new
+                {
+                    attendanceId = r.AttendanceID,
+                    sessionId = r.SessionID,
+                    courseName = r.Session?.Course?.CourseName ?? "N/A",
+                    checkInTime = r.CheckInTime,
+                    validationMethod = r.ValidationMethod,
+                    sessionDate = r.Session?.SessionDate
+                });
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
     }
 }
+

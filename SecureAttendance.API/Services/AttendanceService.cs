@@ -13,11 +13,13 @@ namespace SecureAttendance.API.Services
     public class AttendanceService : IAttendanceService
     {
         private readonly IAttendanceRepository _attendanceRepository;
+        private readonly ICourseEnrollmentRepository _enrollmentRepository;
         private readonly IConfiguration _configuration;
 
-        public AttendanceService(IAttendanceRepository attendanceRepository, IConfiguration configuration)
+        public AttendanceService(IAttendanceRepository attendanceRepository, ICourseEnrollmentRepository enrollmentRepository, IConfiguration configuration)
         {
             _attendanceRepository = attendanceRepository;
+            _enrollmentRepository = enrollmentRepository;
             _configuration = configuration;
         }
 
@@ -60,6 +62,19 @@ namespace SecureAttendance.API.Services
             if (session == null || !session.IsActive)
             {
                 throw new Exception("Session is not active or does not exist");
+            }
+
+            // 3.5 Auto-Enrollment Check
+            var isEnrolled = await _enrollmentRepository.IsStudentEnrolledAsync(studentId, session.CourseID);
+            if (!isEnrolled)
+            {
+                var enrollment = new CourseEnrollment
+                {
+                    StudentID = studentId,
+                    CourseID = session.CourseID,
+                    EnrollmentDate = DateTime.UtcNow
+                };
+                await _enrollmentRepository.CreateEnrollmentAsync(enrollment);
             }
 
             // 4. Record Attendance

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -46,9 +47,19 @@ namespace SecureAttendance.API.Services
             return $"{Convert.ToBase64String(payloadBytes)}.{signature}";
         }
 
+        public async Task<List<AttendanceRecord>> GetSessionAttendanceAsync(Guid sessionId)
+        {
+            return await _attendanceRepository.GetAttendanceBySessionIdAsync(sessionId);
+        }
+
         public async Task EndSessionAsync(Guid sessionId)
         {
             await _attendanceRepository.EndSessionAsync(sessionId);
+        }
+
+        public async Task<Session> GetActiveSessionAsync(string instructorId)
+        {
+            return await _attendanceRepository.GetActiveSessionForInstructorAsync(instructorId);
         }
     }
 }

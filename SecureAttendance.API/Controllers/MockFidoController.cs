@@ -7,10 +7,10 @@ using SecureAttendance.API.Utilities;
 
 namespace SecureAttendance.API.Controllers
 {
-    /// <summary>
+    
     /// Mock FIDO2 endpoints for backend testing without real biometric devices
     /// These endpoints simulate FIDO2 registration and authentication
-    /// </summary>
+   
     [Route("api/mock-fido")]
     [ApiController]
     public class MockFidoController : ControllerBase
@@ -22,10 +22,10 @@ namespace SecureAttendance.API.Controllers
             _mockFidoService = mockFidoService;
         }
 
-        /// <summary>
+       
         /// Register a mock FIDO2 credential for a student
         /// Use this to simulate biometric registration without a real device
-        /// </summary>
+       
         [HttpPost("register")]
         public async Task<IActionResult> RegisterMockCredential([FromBody] MockFidoRegisterRequest request)
         {
@@ -47,10 +47,10 @@ namespace SecureAttendance.API.Controllers
             }
         }
 
-        /// <summary>
+       
         /// Authenticate using a mock FIDO2 credential
         /// Returns a JWT token if successful
-        /// </summary>
+        
         [HttpPost("login")]
         public async Task<IActionResult> LoginWithMockCredential([FromBody] MockFidoLoginRequest request)
         {
@@ -72,9 +72,9 @@ namespace SecureAttendance.API.Controllers
             }
         }
 
-        /// <summary>
+        
         /// Get information about mock FIDO2 testing
-        /// </summary>
+        
         [HttpGet("info")]
         public IActionResult GetInfo()
         {
