@@ -52,7 +52,7 @@ Content-Type: application/json
 **Expected Response** (200 OK):
 ```json
 {
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJBRE0wMDEiLCJlbWFpbCI6ImFkbWluQHVuaXZlcnNpdHkuZWR1Iiwicm9sZSI6IkFkbWluIiwianRpIjoiNjE0ZTJhNGItYjM3Yi00ZTBhLThhZTAtOGI5YzVmNmU3ZTZhIiwiZXhwIjoxNzMzNDQ4MDAwfQ.vK8pL3qR9tY2uJ5xN1mZ7wE0bC4hD6fG8aS3vR0qW5e"
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 }
 ```
 
@@ -69,42 +69,6 @@ Content-Type: application/json
 ```json
 {
   "error": "Invalid email or password"
-}
-```
-
-#### ❌ Non-existent User
-**Request**:
-```json
-{
-  "email": "nobody@university.edu",
-  "password": "anything"
-}
-```
-
-**Expected Response** (401 Unauthorized):
-```json
-{
-  "error": "Invalid email or password"
-}
-```
-
-#### ❌ Missing Fields
-**Request**:
-```json
-{
-  "email": "admin@university.edu"
-}
-```
-
-**Expected Response** (400 Bad Request):
-```json
-{
-  "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
-  "title": "One or more validation errors occurred.",
-  "status": 400,
-  "errors": {
-    "Password": ["The Password field is required."]
-  }
 }
 ```
 
@@ -165,68 +129,7 @@ Content-Type: application/json
 }
 ```
 
-#### ❌ Duplicate User ID
-**Request**: Same userID as above
-
-**Expected Response** (400 Bad Request):
-```json
-{
-  "error": "User ID already exists"
-}
-```
-
-#### ❌ Missing Password for Doctor
-**Request**:
-```json
-{
-  "userID": "DOC888",
-  "firstName": "Test",
-  "lastName": "Doctor",
-  "email": "test@university.edu",
-  "role": "Doctor"
-}
-```
-
-**Expected Response** (400 Bad Request):
-```json
-{
-  "error": "Password is required for Doctor and Admin roles"
-}
-```
-
-#### ❌ Invalid Role
-**Request**:
-```json
-{
-  "userID": "USR001",
-  "firstName": "Test",
-  "lastName": "User",
-  "email": "test@university.edu",
-  "role": "InvalidRole",
-  "password": "Test@123"
-}
-```
-
-**Expected Response** (400 Bad Request):
-```json
-{
-  "error": "Invalid role. Must be Student, Doctor, or Admin"
-}
-```
-
-#### ❌ No Authorization
-**Request**: POST /api/users/register (without Authorization header)
-
-**Expected Response** (401 Unauthorized)
-
-#### ❌ Wrong Role (Doctor trying to register)
-**Request**: With Doctor token instead of Admin
-
-**Expected Response** (403 Forbidden)
-
 ### 2.2 Get All Users
-
-#### ✅ Correct Case
 **Request**:
 ```http
 GET /api/users
@@ -239,27 +142,13 @@ Authorization: Bearer {admin_token}
   {
     "userID": "ADM001",
     "firstName": "Ahmed",
-    "lastName": "Hassan",
-    "email": "admin@university.edu",
     "role": "Admin",
-    "isActive": true,
-    "hasPassword": true
-  },
-  {
-    "userID": "STU001",
-    "firstName": "Omar",
-    "lastName": "Ibrahim",
-    "email": "omar.ibrahim@student.edu",
-    "role": "Student",
-    "isActive": true,
-    "hasPassword": false
+    ...
   }
 ]
 ```
 
 ### 2.3 Get User by ID
-
-#### ✅ Correct Case
 **Request**:
 ```http
 GET /api/users/DOC001
@@ -271,20 +160,8 @@ Authorization: Bearer {any_token}
 {
   "userID": "DOC001",
   "firstName": "Dr. Sara",
-  "lastName": "Mohamed",
-  "email": "sara.mohamed@university.edu",
   "role": "Doctor",
-  "isActive": true
-}
-```
-
-#### ❌ User Not Found
-**Request**: GET /api/users/INVALID999
-
-**Expected Response** (404 Not Found):
-```json
-{
-  "error": "User not found"
+  ...
 }
 ```
 
@@ -293,8 +170,6 @@ Authorization: Bearer {any_token}
 ## 📚 3. Course Management APIs
 
 ### 3.1 Get All Courses
-
-#### ✅ Correct Case (No Auth Required)
 **Request**:
 ```http
 GET /api/courses
@@ -306,23 +181,12 @@ GET /api/courses
   {
     "courseID": "CS101",
     "courseName": "Introduction to Programming",
-    "description": "Fundamentals of programming using C#",
-    "instructorID": "DOC001",
-    "instructorName": "Dr. Sara Mohamed"
-  },
-  {
-    "courseID": "CS202",
-    "courseName": "Data Structures and Algorithms",
-    "description": "Advanced data structures and algorithm design",
-    "instructorID": "DOC001",
-    "instructorName": "Dr. Sara Mohamed"
+    "instructorID": "DOC001"
   }
 ]
 ```
 
 ### 3.2 Get Course by ID
-
-#### ✅ Correct Case
 **Request**:
 ```http
 GET /api/courses/CS101
@@ -333,26 +197,11 @@ GET /api/courses/CS101
 {
   "courseID": "CS101",
   "courseName": "Introduction to Programming",
-  "description": "Fundamentals of programming using C#",
-  "instructorID": "DOC001",
-  "instructorName": "Dr. Sara Mohamed",
-  "instructorEmail": "sara.mohamed@university.edu"
-}
-```
-
-#### ❌ Course Not Found
-**Request**: GET /api/courses/INVALID999
-
-**Expected Response** (404 Not Found):
-```json
-{
-  "error": "Course not found"
+  "instructorName": "Dr. Sara Mohamed"
 }
 ```
 
 ### 3.3 Create Course (Admin Only)
-
-#### ✅ Correct Case
 **Request**:
 ```http
 POST /api/courses
@@ -371,48 +220,11 @@ Content-Type: application/json
 ```json
 {
   "courseID": "CS999",
-  "courseName": "Test Course",
-  "description": "This is a test course",
-  "instructorID": "DOC001"
+  ...
 }
 ```
-
-#### ❌ Duplicate Course ID
-**Request**: Same courseID as above
-
-**Expected Response** (400 Bad Request):
-```json
-{
-  "error": "Course ID already exists"
-}
-```
-
-#### ❌ Invalid Instructor
-**Request**:
-```json
-{
-  "courseID": "CS888",
-  "courseName": "Test",
-  "description": "Test",
-  "instructorID": "INVALID999"
-}
-```
-
-**Expected Response** (400 Bad Request):
-```json
-{
-  "error": "Instructor not found"
-}
-```
-
-#### ❌ Student trying to create course
-**Request**: With Student token
-
-**Expected Response** (403 Forbidden)
 
 ### 3.4 Update Course (Admin Only)
-
-#### ✅ Correct Case
 **Request**:
 ```http
 PUT /api/courses/CS999
@@ -425,59 +237,89 @@ Content-Type: application/json
 }
 ```
 
-**Expected Response** (200 OK):
-```json
-{
-  "courseID": "CS999",
-  "courseName": "Updated Course Name",
-  "description": "Updated description",
-  "instructorID": "DOC001"
-}
-```
-
 ### 3.5 Delete Course (Admin Only)
-
-#### ✅ Correct Case
 **Request**:
 ```http
 DELETE /api/courses/CS999
 Authorization: Bearer {admin_token}
 ```
 
-**Expected Response** (200 OK):
-```json
-{
-  "message": "Course deleted successfully"
-}
-```
-
 ### 3.6 Get Courses by Instructor
-
-#### ✅ Correct Case
 **Request**:
 ```http
 GET /api/courses/instructor/DOC001
+```
+
+---
+
+## 📝 4. Enrollment Management APIs
+
+### 4.1 Enroll Student in Course
+**Request**:
+```http
+POST /api/enrollments
+Content-Type: application/json
+
+{
+  "studentID": "STU001",
+  "courseID": "CS101"
+}
+```
+
+**Expected Response** (200 OK):
+```json
+{
+  "message": "Enrollment created successfully",
+  "enrollmentId": 1
+}
+```
+
+### 4.2 Get Student Enrollments
+**Request**:
+```http
+GET /api/enrollments/student/STU001
 ```
 
 **Expected Response** (200 OK):
 ```json
 [
   {
+    "enrollmentID": 1,
     "courseID": "CS101",
-    "courseName": "Introduction to Programming",
-    "description": "...",
-    "instructorID": "DOC001"
+    "course": { ... },
+    "enrollmentDate": "2025-12-10T..."
   }
 ]
 ```
 
+### 4.3 Get Course Enrollments
+**Request**:
+```http
+GET /api/enrollments/course/CS101
+```
+
+**Expected Response** (200 OK):
+```json
+[
+  {
+    "enrollmentID": 1,
+    "studentID": "STU001",
+    "student": { ... }
+  }
+]
+```
+
+### 4.4 Delete Enrollment
+**Request**:
+```http
+DELETE /api/enrollments/{enrollmentId}
+```
+
 ---
 
-## 📅 4. Session Management APIs (Doctor/Admin Only)
+## 📅 5. Session Management APIs (Doctor/Admin Only)
 
-### 4.1 Start Session
-
-#### ✅ Correct Case
+### 5.1 Start Session
 **Request**:
 ```http
 POST /api/sessions/start/CS101
@@ -487,69 +329,74 @@ Authorization: Bearer {doctor_token}
 **Expected Response** (200 OK):
 ```json
 {
-  "sessionID": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "sessionID": "3fa85f64-...",
+  "isActive": true
+}
+```
+
+### 5.2 Get Active Session for Instructor
+**Request**:
+```http
+GET /api/sessions/active
+Authorization: Bearer {doctor_token}
+```
+
+**Expected Response** (200 OK):
+```json
+{
+  "sessionID": "3fa85f64-...",
   "courseID": "CS101",
-  "sessionDate": "2025-12-05T00:00:00Z",
-  "startTime": "10:00:00",
-  "endTime": "12:00:00",
-  "isActive": true,
-  "createdAt": "2025-12-05T01:15:00Z"
+  "isActive": true
 }
 ```
+*Returns 204 No Content if no active session.*
 
-#### ❌ Student trying to start session
-**Request**: With Student token
-
-**Expected Response** (403 Forbidden)
-
-#### ❌ No Authorization
-**Request**: Without Authorization header
-
-**Expected Response** (401 Unauthorized)
-
-### 4.2 Generate QR Token
-
-#### ✅ Correct Case
+### 5.3 Generate QR Token
 **Request**:
 ```http
-GET /api/sessions/3fa85f64-5717-4562-b3fc-2c963f66afa6/qr
+GET /api/sessions/{sessionID}/qr
 Authorization: Bearer {doctor_token}
 ```
 
 **Expected Response** (200 OK):
 ```json
 {
-  "qrToken": "eyJzaWQiOiIzZmE4NWY2NC01NzE3LTQ1NjItYjNmYy0yYzk2M2Y2NmFmYTYiLCJ0cyI6MTczMzM2MTMwMH0=.hKp1xN8F7YqWzJk3mPLvN9Q2sR4tU6vW8xY0zA=="
+  "qrToken": "eyJzaWQiOiIz..."
 }
 ```
+**Token Format**: `{base64_payload}.{base64_signature}` valid for 30s.
 
-**Token Format**: `{base64_payload}.{base64_signature}`
-- Payload contains: sessionId, timestamp
-- Valid for 30 seconds
-
-### 4.3 End Session
-
-#### ✅ Correct Case
+### 5.4 Get Session Attendance List
 **Request**:
 ```http
-POST /api/sessions/3fa85f64-5717-4562-b3fc-2c963f66afa6/end
+GET /api/sessions/{sessionID}/attendance
 Authorization: Bearer {doctor_token}
 ```
 
 **Expected Response** (200 OK):
 ```json
-{
-  "message": "Session ended"
-}
+[
+  {
+    "studentID": "STU001",
+    "studentName": "Omar Ibrahim",
+    "checkInTime": "2025-12-05T10:15:00",
+    "validationMethod": "FIDO2_QR"
+  }
+]
+```
+
+### 5.5 End Session
+**Request**:
+```http
+POST /api/sessions/{sessionID}/end
+Authorization: Bearer {doctor_token}
 ```
 
 ---
 
-## ✅ 5. Attendance APIs (Student Only)
+## ✅ 6. Attendance APIs (Student Only)
 
-### 5.1 Submit Attendance
-
-#### ✅ Correct Case
+### 6.1 Submit Attendance
 **Request**:
 ```http
 POST /api/attendance/submit
@@ -557,8 +404,8 @@ Authorization: Bearer {student_token}
 Content-Type: application/json
 
 {
-  "qrTokenPayload": "eyJzaWQiOiIzZmE4NWY2NC01NzE3LTQ1NjItYjNmYy0yYzk2M2Y2NmFmYTYiLCJ0cyI6MTczMzM2MTMwMH0=",
-  "qrTokenSignature": "hKp1xN8F7YqWzJk3mPLvN9Q2sR4tU6vW8xY0zA=="
+  "qrTokenPayload": "eyJzaWQiOiIz...",
+  "qrTokenSignature": "hKp1x..."
 }
 ```
 
@@ -569,82 +416,89 @@ Content-Type: application/json
 }
 ```
 
-#### ❌ Expired QR Token (>30 seconds)
-**Request**: Same as above, but QR generated >30 seconds ago
-
-**Expected Response** (400 Bad Request):
-```json
-{
-  "error": "QR Token Expired"
-}
-```
-
-#### ❌ Invalid Signature
+### 6.2 Get Student Attendance History
 **Request**:
-```json
-{
-  "qrTokenPayload": "eyJzaWQiOiIzZmE4NWY2NC01NzE3LTQ1NjItYjNmYy0yYzk2M2Y2NmFmYTYiLCJ0cyI6MTczMzM2MTMwMH0=",
-  "qrTokenSignature": "INVALID_SIGNATURE"
-}
+```http
+GET /api/attendance/student/{studentId}
 ```
 
-**Expected Response** (400 Bad Request):
+**Expected Response** (200 OK):
 ```json
-{
-  "error": "Invalid QR Token Signature"
-}
+[
+  {
+    "attendanceId": 1,
+    "sessionId": "...",
+    "courseName": "Introduction to Programming",
+    "checkInTime": "...",
+    "sessionDate": "..."
+  }
+]
 ```
 
-#### ❌ Inactive Session
-**Request**: QR token for an ended session
-
-**Expected Response** (400 Bad Request):
-```json
-{
-  "error": "Session is not active"
-}
+### 6.3 Get Student Attendance for Specific Course
+**Request**:
+```http
+GET /api/attendance/student/{studentId}/course/{courseId}
 ```
-
-#### ❌ Duplicate Attendance
-**Request**: Same student submitting twice for same session
-
-**Expected Response** (400 Bad Request):
-```json
-{
-  "error": "Attendance already recorded"
-}
-```
-
-#### ❌ Doctor trying to submit attendance
-**Request**: With Doctor token
-
-**Expected Response** (403 Forbidden)
 
 ---
 
-## 🔐 6. Mock FIDO2 APIs (Testing Only)
+## 📈 7. Statistics APIs
 
-### 6.1 Get FIDO2 Info
-
-#### ✅ Correct Case
+### 7.1 Get Admin Statistics
 **Request**:
 ```http
-GET /api/mock-fido/info
+GET /api/statistics/admin
+Authorization: Bearer {admin_token}
 ```
 
 **Expected Response** (200 OK):
 ```json
 {
-  "message": "Mock FIDO2 Testing Endpoints",
-  "description": "These endpoints simulate FIDO2/WebAuthn without requiring real biometric devices",
-  "endpoints": {...},
-  "note": "This is for DEVELOPMENT/TESTING only..."
+  "totalUsers": 150,
+  "totalCourses": 12,
+  "activeSessions": 2,
+  "totalAttendanceToday": 45
 }
 ```
 
-### 6.2 Register Mock FIDO2 Credential
+### 7.2 Get Professor Statistics
+**Request**:
+```http
+GET /api/statistics/professor/{professorId}
+```
 
-#### ✅ Correct Case
+**Expected Response** (200 OK):
+```json
+{
+  "totalCourses": 3,
+  "totalSessions": 24,
+  "totalStudents": 85
+}
+```
+
+### 7.3 Get Student Statistics
+**Request**:
+```http
+GET /api/statistics/student/{studentId}
+```
+
+**Expected Response** (200 OK):
+```json
+{
+  "coursesEnrolled": 4,
+  "totalAttendance": 38,
+  "attendanceRate": 95.5
+}
+```
+
+---
+
+## 🔐 8. Mock FIDO2 APIs (Testing Only)
+
+These endpoints mock the FIDO2 flow for use in tools like Postman where real WebAuthn isn't available.
+
+### 8.1 Register Mock Credential
 **Request**:
 ```http
 POST /api/mock-fido/register
@@ -652,41 +506,19 @@ Content-Type: application/json
 
 {
   "userId": "STU001",
-  "deviceName": "Mock iPhone 12"
+  "deviceName": "Mock Device"
 }
 ```
 
 **Expected Response** (200 OK):
 ```json
 {
-  "userId": "STU001",
-  "credentialId": "rK8vN2pQ5tY7uJ9xL4mZ1wE3bC6hD8fG0aS5vR2qW7eT4nM3jK1iH9gF8dA6cB5==",
-  "deviceName": "Mock iPhone 12",
+  "credentialId": "very_long_string...",
   "message": "Mock FIDO2 credential registered successfully. Use the CredentialId for login."
 }
 ```
 
-**Save the credentialId for login!**
-
-#### ❌ Invalid User
-**Request**:
-```json
-{
-  "userId": "INVALID999",
-  "deviceName": "Device"
-}
-```
-
-**Expected Response** (404 Not Found):
-```json
-{
-  "error": "User INVALID999 not found"
-}
-```
-
-### 6.3 Login with Mock FIDO2
-
-#### ✅ Correct Case
+### 8.2 Login with Mock Credential
 **Request**:
 ```http
 POST /api/mock-fido/login
@@ -694,163 +526,25 @@ Content-Type: application/json
 
 {
   "userId": "STU001",
-  "credentialId": "rK8vN2pQ5tY7uJ9xL4mZ1wE3bC6hD8fG0aS5vR2qW7eT4nM3jK1iH9gF8dA6cB5=="
+  "credentialId": "very_long_string..."
 }
 ```
 
 **Expected Response** (200 OK):
 ```json
 {
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJTVFUwMDEi..."
-}
-```
-
-#### ❌ Wrong Credential
-**Request**:
-```json
-{
-  "userId": "STU001",
-  "credentialId": "WRONG_CREDENTIAL"
-}
-```
-
-**Expected Response** (400 Bad Request):
-```json
-{
-  "error": "Credential not found. Please register first."
-}
-```
-
-#### ❌ Credential Belongs to Another User
-**Request**:
-```json
-{
-  "userId": "STU002",
-  "credentialId": "{STU001's_credential}"
-}
-```
-
-**Expected Response** (400 Bad Request):
-```json
-{
-  "error": "Credential does not belong to this user"
+  "token": "eyJhbGci..."
 }
 ```
 
 ---
 
-## 🎯 Complete Test Scenarios
+## 🔑 9. Real FIDO2 APIs (Browser Integration)
 
-### Scenario 1: Doctor Workflow
-```bash
-# 1. Login
-POST /api/auth/login
-Body: {"email":"sara.mohamed@university.edu","password":"Doctor@123"}
-→ Save token
+These endpoints are used by the client application for real WebAuthn authentication.
 
-# 2. Start session
-POST /api/sessions/start/CS101
-Headers: Authorization: Bearer {token}
-→ Save sessionID
-
-# 3. Generate QR
-GET /api/sessions/{sessionID}/qr
-Headers: Authorization: Bearer {token}
-→ Display to students
-
-# 4. End session
-POST /api/sessions/{sessionID}/end
-Headers: Authorization: Bearer {token}
-```
-
-### Scenario 2: Student Workflow
-```bash
-# 1. Register FIDO2
-POST /api/mock-fido/register
-Body: {"userId":"STU001","deviceName":"iPhone"}
-→ Save credentialId
-
-# 2. Login
-POST /api/mock-fido/login
-Body: {"userId":"STU001","credentialId":"..."}
-→ Save token
-
-# 3. Submit attendance
-POST /api/attendance/submit
-Headers: Authorization: Bearer {token}
-Body: {"qrTokenPayload":"...","qrTokenSignature":"..."}
-```
-
-### Scenario 3: Admin Workflow
-```bash
-# 1. Login
-POST /api/auth/login
-Body: {"email":"admin@university.edu","password":"Admin@123"}
-→ Save token
-
-# 2. Register new doctor
-POST /api/users/register
-Headers: Authorization: Bearer {token}
-Body: {"userID":"DOC999",...,"password":"..."}
-
-# 3. Create course
-POST /api/courses
-Headers: Authorization: Bearer {token}
-Body: {"courseID":"CS999",...}
-
-# 4. View all users
-GET /api/users
-Headers: Authorization: Bearer {token}
-```
-
----
-
-## 🔧 Using Swagger UI
-
-1. Open: https://localhost:5001/swagger
-2. Click **"Authorize"** button (top right)
-3. Enter: `Bearer {your_token}`
-4. Click **"Authorize"**, then **"Close"**
-5. Now all requests include your token!
-
----
-
-## 📝 Common HTTP Status Codes
-
-| Code | Meaning | When |
-|------|---------|------|
-| 200 | OK | Successful GET/PUT/DELETE |
-| 201 | Created | Successful POST (resource created) |
-| 400 | Bad Request | Invalid input, validation error |
-| 401 | Unauthorized | No token or invalid token |
-| 403 | Forbidden | Valid token but wrong role |
-| 404 | Not Found | Resource doesn't exist |
-| 500 | Server Error | Something went wrong server-side |
-
----
-
-## 🎉 Quick Test Commands
-
-### Test Admin Login
-```bash
-curl -X POST https://localhost:5001/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@university.edu","password":"Admin@123"}'
-```
-
-### Test Get Courses
-```bash
-curl https://localhost:5001/api/courses
-```
-
-### Test Create Course (replace TOKEN)
-```bash
-curl -X POST https://localhost:5001/api/courses \
-  -H "Authorization: Bearer TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"courseID":"CS999","courseName":"Test","description":"Test","instructorID":"DOC001"}'
-```
-
----
-
-**End of Testing Guide** 🚀
+- `POST /api/fido/makeCredentialOptions`: Start registration ceremony.
+- `POST /api/fido/makeCredential`: Complete registration (sends attestation).
+- `POST /api/fido/assertionOptions`: Start login ceremony.
+- `POST /api/fido/makeAssertion`: Complete login (sends assertion).
+- `GET /api/fido/registration-status/{userId}`: Check if user has registered a fingerprint.

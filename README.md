@@ -58,9 +58,11 @@ A comprehensive solution for managing student attendance using FIDO2/WebAuthn bi
 
 ## Documentation
 
-- [Backend Documentation (API)](./SecureAttendance.API/README.md) *(Create a specific readme inside the API folder if needed, or refer to this root one)*
+- [Backend Documentation (API)](./SecureAttendance.API/README.md)
 - [Client Documentation](./SecureAttendance.Client/README.md)
+- [System Diagrams (ERD, Class, Sequence)](./DIAGRAMS.md)
+- [Complete API Testing Guide](./COMPLETE_API_TESTING_GUIDE.md)
+- [Build and Run Guide](./BUILD_AND_RUN.md)
 
 ## License
 
-[]
