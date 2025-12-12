@@ -10,7 +10,7 @@ namespace SecureAttendance.API.Controllers
 {
     [Route("api/sessions")]
     [ApiController]
-    [Authorize(Roles = "Doctor,Admin")]
+    [Authorize(Roles = "Doctor")]
     public class SessionController : ControllerBase
     {
         private readonly ISessionService _sessionService;
@@ -108,6 +108,19 @@ namespace SecureAttendance.API.Controllers
                 });
 
                 return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+        [HttpGet("course/{courseId}")]
+        public async Task<IActionResult> GetSessionsByCourse(string courseId)
+        {
+            try
+            {
+                var sessions = await _sessionService.GetSessionsByCourseIdAsync(courseId);
+                return Ok(sessions);
             }
             catch (Exception ex)
             {

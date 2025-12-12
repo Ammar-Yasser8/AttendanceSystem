@@ -12,5 +12,6 @@ namespace SecureAttendance.API.Services
         Task<List<AttendanceRecord>> GetSessionAttendanceAsync(Guid sessionId);
         Task EndSessionAsync(Guid sessionId);
         Task<Session> GetActiveSessionAsync(string instructorId);
+        Task<List<Session>> GetSessionsByCourseIdAsync(string courseId);
     }
 }

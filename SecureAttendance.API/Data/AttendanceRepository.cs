@@ -66,6 +66,24 @@ namespace SecureAttendance.API.Data
                 .Include(a => a.Session)
                     .ThenInclude(s => s.Course)
                 .Where(a => a.StudentID == studentId && a.Session.CourseID == courseId)
+                .ToListAsync();
+        }
+
+        public async Task<List<Session>> GetSessionsByCourseIdAsync(string courseId)
+        {
+            return await _context.Sessions
+                .Where(s => s.CourseID == courseId)
+                .OrderByDescending(s => s.SessionDate)
+                .ThenByDescending(s => s.StartTime)
+                .ToListAsync();
+        }
+
+        public async Task<List<AttendanceRecord>> GetAllAttendanceAsync()
+        {
+            return await _context.AttendanceRecords
+                .Include(a => a.Student)
+                .Include(a => a.Session)
+                    .ThenInclude(s => s.Course)
                 .OrderByDescending(a => a.CheckInTime)
                 .ToListAsync();
         }

@@ -37,5 +37,10 @@ export const adminService = {
     deleteCourse: async (courseId: string) => {
         const response = await api.delete(`/courses/${courseId}`);
         return response.data;
+    },
+
+    getAllAttendance: async () => {
+        const response = await api.get<any[]>('/attendance'); // Using any[] for now, or define a type
+        return response.data;
     }
 };

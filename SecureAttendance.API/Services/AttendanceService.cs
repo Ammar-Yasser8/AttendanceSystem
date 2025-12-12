@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -28,7 +29,16 @@ namespace SecureAttendance.API.Services
             // 1. Integrity Check
             var secretKey = _configuration["QrSecretKey"] ?? "DefaultSecretKeyForDevOnly12345";
             var keyBytes = Encoding.UTF8.GetBytes(secretKey);
-            var payloadBytes = Encoding.UTF8.GetBytes(qrTokenPayload);
+            
+            byte[] payloadBytes;
+            try 
+            {
+                payloadBytes = Convert.FromBase64String(qrTokenPayload);
+            }
+            catch (FormatException)
+            {
+                throw new Exception("Invalid QR Token Payload Format");
+            }
 
             using var hmac = new HMACSHA256(keyBytes);
             var computedHash = hmac.ComputeHash(payloadBytes);
@@ -40,7 +50,7 @@ namespace SecureAttendance.API.Services
             }
 
             // 2. Time Check
-            using var doc = JsonDocument.Parse(qrTokenPayload);
+            using var doc = JsonDocument.Parse(payloadBytes);
             var root = doc.RootElement;
             
             if (!root.TryGetProperty("ts", out var tsElement) || !root.TryGetProperty("sid", out var sidElement))
@@ -87,6 +97,11 @@ namespace SecureAttendance.API.Services
             };
 
             return await _attendanceRepository.RecordAttendanceAsync(record);
+        }
+
+        public async Task<List<AttendanceRecord>> GetAllAttendanceAsync()
+        {
+            return await _attendanceRepository.GetAllAttendanceAsync();
         }
     }
 }

@@ -43,8 +43,50 @@ const getStudentStatistics = async (studentId: string): Promise<StudentStatistic
     return response.data;
 };
 
+// Add new response types
+export interface StudentCourseStat {
+    studentid: string;
+    studentName: string;
+    attendedSessions: number;
+    absentSessions: number;
+    attendancePercentage: number;
+}
+
+export interface CourseAttendanceStatistics {
+    courseName: string;
+    totalSessions: number;
+    totalStudents: number;
+    studentStats: StudentCourseStat[];
+}
+
+export interface CourseProgress {
+    courseID: string;
+    courseName: string;
+    attendedSessions: number;
+    totalSessions: number;
+    percentage: number;
+}
+
+export interface StudentAttendanceSummary {
+    totalCourses: number;
+    overallAttendance: number;
+    courses: CourseProgress[];
+}
+
+const getCourseStatistics = async (courseId: string) => {
+    const response = await api.get<CourseAttendanceStatistics>(`/statistics/course/${courseId}`);
+    return response.data;
+};
+
+const getStudentSummary = async (studentId: string) => {
+    const response = await api.get<StudentAttendanceSummary>(`/statistics/student/${studentId}/summary`);
+    return response.data;
+};
+
 export default {
     getAdminStatistics,
     getProfessorStatistics,
     getStudentStatistics,
+    getCourseStatistics,
+    getStudentSummary
 };

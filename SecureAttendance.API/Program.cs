@@ -23,27 +23,24 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 // Memory Cache
 builder.Services.AddMemoryCache();
+// CORS Configuration
+var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
 
-// FIDO2
-// FIDO2
 // FIDO2
 builder.Services.AddFido2(options =>
 {
-    options.ServerDomain = "localhost"; // For local testing
+    options.ServerDomain = "attendancesys.runasp.net"; // Update to production domain (or make configurable)
     options.ServerName = "Secure Attendance";
-    options.Origins = new HashSet<string> { "http://localhost:5173", "https://localhost:5173", "https://attendancesys.runasp.net" };
+    options.Origins = new HashSet<string>(allowedOrigins);
     options.TimestampDriftTolerance = 300000; // 5 minutes
 });
 
-// CORS Configuration
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowReactApp",
         corsBuilder => corsBuilder
-            .WithOrigins(
-                "http://localhost:5173",
-                "https://attendancesys.runasp.net"
-            )
+            .WithOrigins(allowedOrigins)
             .AllowAnyMethod()
             .AllowAnyHeader()
             .AllowCredentials());

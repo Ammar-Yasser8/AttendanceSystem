@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { fidoService } from '../services/fidoService';
-import { Fingerprint, Smartphone, ArrowRight, User as UserIcon } from 'lucide-react';
+import { Fingerprint, Smartphone, User as UserIcon, ShieldCheck, Lock, ChevronRight } from 'lucide-react';
 
 export default function StudentLogin() {
     const [activeTab, setActiveTab] = useState<'register' | 'login'>('register');
@@ -52,51 +52,75 @@ export default function StudentLogin() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-            <div className="max-w-md w-full bg-white rounded-lg shadow-lg overflow-hidden">
-                <div className="bg-blue-600 px-6 py-4">
-                    <h2 className="text-xl font-bold text-white flex items-center">
-                        <Fingerprint className="w-6 h-6 mr-2" />
-                        Student Biometric Login
-                    </h2>
-                    <p className="text-blue-100 text-sm mt-1">Secure FIDO2 / WebAuthn</p>
+        <div className="min-h-screen flex bg-gray-50">
+            {/* Left Side - Hero / Branding (Identical to LoginPage for consistency) */}
+            <div className="hidden lg:flex w-1/2 bg-gradient-to-br from-indigo-900 to-blue-900 text-white flex-col justify-center px-16 relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-full opacity-10">
+                    <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full">
+                        <path d="M100 0 C 80 100 50 100 0 0 Z" fill="white" />
+                    </svg>
                 </div>
+                <div className="relative z-10">
+                    <div className="mb-8 p-4 bg-white/20 backdrop-blur-sm rounded-2xl w-16 h-16 flex items-center justify-center">
+                        <Fingerprint className="w-10 h-10 text-white" />
+                    </div>
+                    <h1 className="text-5xl font-extrabold mb-6 leading-tight">Biometric<br />Access</h1>
+                    <p className="text-xl text-blue-100 max-w-md leading-relaxed">
+                        Secure, passwordless authentication using your device's biometric security capabilities using FIDO2 / WebAuthn.
+                    </p>
+                </div>
+            </div>
 
-                <div className="p-6">
-                    {/* Tabs */}
-                    <div className="flex border-b border-gray-200 mb-6">
+            {/* Right Side - Login Form */}
+            <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16">
+                <div className="w-full max-w-md bg-white rounded-3xl shadow-xl p-10 border border-gray-100">
+                    <div className="text-center mb-8">
+                        <h2 className="text-3xl font-bold text-gray-900 mb-2">Student Portal</h2>
+                        <p className="text-gray-500">Manage your attendance securely</p>
+                    </div>
+
+                    {/* Custom Tabs */}
+                    <div className="flex p-1 bg-gray-100 rounded-xl mb-8">
                         <button
                             onClick={() => setActiveTab('register')}
-                            className={`flex-1 py-2 text-center text-sm font-medium ${activeTab === 'register' ? 'border-b-2 border-blue-600 text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+                            className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all ${activeTab === 'register' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                         >
-                            <Smartphone className="w-4 h-4 inline mr-1" /> Register Device
+                            <Smartphone className="w-4 h-4 inline mr-2 mb-0.5" />
+                            Register Device
                         </button>
                         <button
                             onClick={() => setActiveTab('login')}
-                            className={`flex-1 py-2 text-center text-sm font-medium ${activeTab === 'login' ? 'border-b-2 border-blue-600 text-blue-600' : 'text-gray-500 hover:text-gray-700'}`}
+                            className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all ${activeTab === 'login' ? 'bg-white text-indigo-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
                         >
-                            <ArrowRight className="w-4 h-4 inline mr-1" /> Login
+                            <ShieldCheck className="w-4 h-4 inline mr-2 mb-0.5" />
+                            Login
                         </button>
                     </div>
 
-                    {error && <div className="mb-4 bg-red-50 text-red-600 p-3 rounded-md text-sm">{error}</div>}
-                    {successMessage && <div className="mb-4 bg-green-50 text-green-600 p-3 rounded-md text-sm">{successMessage}</div>}
+                    {error && (
+                        <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 rounded-md mb-6 text-sm flex items-start">
+                            <Lock className="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" />
+                            <span>{error}</span>
+                        </div>
+                    )}
+
+                    {successMessage && (
+                        <div className="bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded-md mb-6 text-sm flex items-start">
+                            <ShieldCheck className="w-5 h-5 mr-2 mt-0.5 flex-shrink-0" />
+                            <span>{successMessage}</span>
+                        </div>
+                    )}
 
                     {activeTab === 'register' ? (
-                        <form onSubmit={handleRegister} className="space-y-4">
-                            <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mb-4">
-                                <div className="flex">
-                                    <div className="ml-3">
-                                        <p className="text-sm text-blue-700">
-                                            Enter your Student ID to register this device. You will be prompted to use your fingerprint, face, or security key.
-                                        </p>
-                                    </div>
-                                </div>
+                        <form onSubmit={handleRegister} className="space-y-6 animate-fadeIn">
+                            <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 text-sm text-blue-700">
+                                This will register your current device (Success Key/TouchID/FaceID) for future passwordless logins.
                             </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700">Student ID</label>
-                                <div className="mt-1 relative rounded-md shadow-sm">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold text-gray-700 block">Student ID</label>
+                                <div className="relative group">
+                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors group-focus-within:text-indigo-500">
                                         <UserIcon className="h-5 w-5 text-gray-400" />
                                     </div>
                                     <input
@@ -104,64 +128,78 @@ export default function StudentLogin() {
                                         required
                                         value={userId}
                                         onChange={(e) => setUserId(e.target.value)}
-                                        className="pl-10 block w-full border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm py-2 border"
+                                        className="block w-full pl-11 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all outline-none bg-gray-50 focus:bg-white"
                                         placeholder="e.g. STU123"
                                     />
                                 </div>
                             </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700">Device Name</label>
-                                <input
-                                    type="text"
-                                    required
-                                    value={deviceName}
-                                    onChange={(e) => setDeviceName(e.target.value)}
-                                    className="mt-1 block w-full border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm py-2 border px-3"
-                                />
+
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold text-gray-700 block">Device Name</label>
+                                <div className="relative group">
+                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors group-focus-within:text-indigo-500">
+                                        <Smartphone className="h-5 w-5 text-gray-400" />
+                                    </div>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={deviceName}
+                                        onChange={(e) => setDeviceName(e.target.value)}
+                                        className="block w-full pl-11 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all outline-none bg-gray-50 focus:bg-white"
+                                        placeholder="My MacBook Pro"
+                                    />
+                                </div>
                             </div>
+
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                                className="w-full flex justify-center items-center py-3.5 px-4 border border-transparent rounded-xl shadow-lg text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-70 disabled:cursor-not-allowed transform transition-all active:scale-[0.98]"
                             >
-                                {loading ? 'Waiting for Biometrics...' : 'Register Device'}
+                                {loading ? 'Registering...' : 'Register Device'}
                             </button>
                         </form>
                     ) : (
-                        <form onSubmit={handleLogin} className="space-y-4">
-                            <div className="bg-green-50 border-l-4 border-green-400 p-4 mb-4">
-                                <div className="flex">
-                                    <div className="ml-3">
-                                        <p className="text-sm text-green-700">
-                                            Enter your Student ID to login. You will be prompted to verify your identity.
-                                        </p>
+                        <form onSubmit={handleLogin} className="space-y-6 animate-fadeIn">
+                            <div className="bg-green-50 border border-green-100 rounded-xl p-4 text-sm text-green-700">
+                                Enter your Student ID. Your browser will prompt you for your biometric credential.
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="text-sm font-semibold text-gray-700 block">Student ID</label>
+                                <div className="relative group">
+                                    <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors group-focus-within:text-indigo-500">
+                                        <UserIcon className="h-5 w-5 text-gray-400" />
                                     </div>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={loginUserId}
+                                        onChange={(e) => setLoginUserId(e.target.value)}
+                                        className="block w-full pl-11 pr-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all outline-none bg-gray-50 focus:bg-white"
+                                        placeholder="e.g. STU123"
+                                    />
                                 </div>
                             </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700">Student ID</label>
-                                <input
-                                    type="text"
-                                    required
-                                    value={loginUserId}
-                                    onChange={(e) => setLoginUserId(e.target.value)}
-                                    className="mt-1 block w-full border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500 sm:text-sm py-2 border px-3"
-                                />
-                            </div>
+
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50"
+                                className="w-full flex justify-center items-center py-3.5 px-4 border border-transparent rounded-xl shadow-lg text-sm font-bold text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-70 disabled:cursor-not-allowed transform transition-all active:scale-[0.98]"
                             >
                                 {loading ? 'Verifying...' : 'Login with Biometrics'}
                             </button>
                         </form>
                     )}
-                </div>
-                <div className="bg-gray-50 px-4 py-3 sm:px-6 text-center">
-                    <button onClick={() => navigate('/login')} className="text-sm text-gray-500 hover:text-gray-900">
-                        &larr; Back to Role Selection
-                    </button>
+
+                    <div className="mt-8 text-center">
+                        <button
+                            onClick={() => navigate('/login')}
+                            className="inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors"
+                        >
+                            Return to Standard Login <ChevronRight className="w-4 h-4 ml-1" />
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

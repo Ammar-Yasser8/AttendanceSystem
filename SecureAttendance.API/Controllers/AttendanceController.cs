@@ -106,6 +106,35 @@ namespace SecureAttendance.API.Controllers
             }
         }
 
+
+
+        [HttpGet]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> GetAllAttendance()
+        {
+            try
+            {
+                var records = await _attendanceService.GetAllAttendanceAsync();
+                var response = records.Select(r => new
+                {
+                    attendanceId = r.AttendanceID,
+                    sessionId = r.SessionID,
+                    studentId = r.StudentID,
+                    studentName = r.Student != null ? $"{r.Student.FirstName} {r.Student.LastName}" : "Unknown",
+                    courseName = r.Session?.Course?.CourseName ?? "N/A",
+                    courseId = r.Session?.CourseID ?? "N/A",
+                    checkInTime = r.CheckInTime,
+                    validationMethod = r.ValidationMethod,
+                    sessionDate = r.Session?.SessionDate
+                });
+                return Ok(response);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+        }
+
     }
 }
 

@@ -22,7 +22,7 @@ namespace SecureAttendance.API.Controllers
             _context = context;
         }
 
-       
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> GetAllCourses()
         {

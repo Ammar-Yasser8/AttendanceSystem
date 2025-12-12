@@ -61,5 +61,10 @@ namespace SecureAttendance.API.Services
         {
             return await _attendanceRepository.GetActiveSessionForInstructorAsync(instructorId);
         }
+
+        public async Task<List<Session>> GetSessionsByCourseIdAsync(string courseId)
+        {
+            return await _attendanceRepository.GetSessionsByCourseIdAsync(courseId);
+        }
     }
 }

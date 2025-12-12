@@ -57,5 +57,21 @@ namespace SecureAttendance.API.Controllers
                 return BadRequest(new { error = ex.Message });
             }
         }
+        [HttpGet("course/{courseId}")]
+        [Authorize(Roles = "Admin,Professor")]
+        public async Task<IActionResult> GetCourseStatistics(string courseId)
+        {
+            var stats = await _statisticsService.GetCourseAttendanceStatisticsAsync(courseId);
+            if (stats == null) return NotFound("Course not found");
+            return Ok(stats);
+        }
+
+        [HttpGet("student/{studentId}/summary")]
+        [Authorize(Roles = "Student")]
+        public async Task<IActionResult> GetStudentSummary(string studentId)
+        {
+            var stats = await _statisticsService.GetStudentAttendanceSummaryAsync(studentId);
+            return Ok(stats);
+        }
     }
 }

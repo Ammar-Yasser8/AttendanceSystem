@@ -7,6 +7,43 @@ namespace SecureAttendance.API.Services
         Task<AdminStatistics> GetAdminStatisticsAsync();
         Task<ProfessorStatistics> GetProfessorStatisticsAsync(string professorId);
         Task<StudentStatistics> GetStudentStatisticsAsync(string studentId);
+        
+        // New methods for detailed reports
+        Task<CourseAttendanceStatistics> GetCourseAttendanceStatisticsAsync(string courseId);
+        Task<StudentAttendanceSummary> GetStudentAttendanceSummaryAsync(string studentId);
+    }
+
+    public class CourseAttendanceStatistics
+    {
+        public string CourseName { get; set; }
+        public int TotalSessions { get; set; }
+        public int TotalStudents { get; set; }
+        public List<StudentCourseStat> StudentStats { get; set; }
+    }
+
+    public class StudentCourseStat
+    {
+        public string StudentName { get; set; }
+        public string StudentID { get; set; }
+        public int AttendedSessions { get; set; }
+        public int AbsentSessions { get; set; }
+        public double AttendancePercentage { get; set; }
+    }
+
+    public class StudentAttendanceSummary
+    {
+        public int TotalCourses { get; set; }
+        public double OverallAttendance { get; set; }
+        public List<CourseProgress> Courses { get; set; }
+    }
+
+    public class CourseProgress
+    {
+        public string CourseID { get; set; }
+        public string CourseName { get; set; }
+        public int AttendedSessions { get; set; }
+        public int TotalSessions { get; set; }
+        public double Percentage { get; set; }
     }
 
     public class AdminStatistics

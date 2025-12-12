@@ -9,6 +9,7 @@ using Fido2NetLib.Objects;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Configuration;
 using SecureAttendance.API.Data;
 using SecureAttendance.API.Models;
 using SecureAttendance.API.Services;
@@ -21,24 +22,70 @@ namespace SecureAttendance.API.Controllers
     [ApiController]
     public class FidoController : ControllerBase
     {
-        private readonly IFido2 _fido2;
+        // private readonly IFido2 _fido2; // Removed injection
         private readonly IFidoRepository _fidoRepository;
         private readonly ApplicationDbContext _context;
         private readonly IMemoryCache _memoryCache;
         private readonly JwtTokenGenerator _jwtTokenGenerator;
+        private readonly IConfiguration _configuration;
 
         public FidoController(
-            IFido2 fido2,
+            // IFido2 fido2,
             IFidoRepository fidoRepository,
             ApplicationDbContext context,
             IMemoryCache memoryCache,
-            JwtTokenGenerator jwtTokenGenerator)
+            JwtTokenGenerator jwtTokenGenerator,
+            IConfiguration configuration)
         {
-            _fido2 = fido2;
+            // _fido2 = fido2;
             _fidoRepository = fidoRepository;
             _context = context;
             _memoryCache = memoryCache;
             _jwtTokenGenerator = jwtTokenGenerator;
+            _configuration = configuration;
+        }
+
+
+        private IFido2 GetFido2Instance()
+        {
+            var requestOrigin = Request.Headers["Origin"].ToString();
+            var allowedOrigins = _configuration.GetSection("AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+
+            // Normalize origin (remove trailing slash if present for comparison flexibility, though exact match is better for security)
+            // But usually browsers send exact origin without trailing slash.
+            
+            if (!allowedOrigins.Contains(requestOrigin) && !allowedOrigins.Contains(requestOrigin + "/")) 
+            {
+                 // Fallback or throw? For strict security, we should probably throw or return null, 
+                 // but let's try to match logic. If unknown origin, we might assume it's invalid.
+                 // However, for localhost/development sometimes ports change. 
+                 // Let's rely on the config "AllowedOrigins" as the source of truth.
+                 // If not found, default to the first one or throw.
+                 
+                 // If the origin is not allowed, Fido2NetLib checks it internally anyway if we pass the set of origins.
+            }
+
+            // Extract domain from origin
+            // e.g. https://localhost:5001 -> localhost
+            // e.g. https://attendancesys.runasp.net -> attendancesys.runasp.net
+            
+            var domain = "";
+            try {
+                var uri = new Uri(requestOrigin);
+                domain = uri.Host;
+            } catch {
+                domain = "localhost"; // Fallback
+            }
+
+            var fidoConfig = new Fido2Configuration
+            {
+                ServerDomain = domain,
+                ServerName = "Secure Attendance",
+                Origins = new HashSet<string>(allowedOrigins),
+                TimestampDriftTolerance = 300000
+            };
+
+            return new Fido2(fidoConfig);
         }
 
         [HttpPost("makeCredentialOptions")]
@@ -76,7 +123,8 @@ namespace SecureAttendance.API.Controllers
                     Id = Encoding.UTF8.GetBytes(user.UserID)
                 };
 
-                var options = _fido2.RequestNewCredential(
+                var fido2 = GetFido2Instance();
+                var options = fido2.RequestNewCredential(
                     userEntity,
                     excludeCredentials,
                     authenticatorSelection,
@@ -108,8 +156,9 @@ namespace SecureAttendance.API.Controllers
                     return BadRequest(new { error = "Registration session expired or invalid" });
                 }
 
+                var fido2 = GetFido2Instance();
                 // Use implicit typing or simple lambda to avoid explicit delegate type issues
-                var success = await _fido2.MakeNewCredentialAsync(
+                var success = await fido2.MakeNewCredentialAsync(
                     request.AttestationResponse,
                     options,
                     async (args, cancellationToken) =>
@@ -166,7 +215,8 @@ namespace SecureAttendance.API.Controllers
 
                  var exts = new AuthenticationExtensionsClientInputs() { };
 
-                 var options = _fido2.GetAssertionOptions(
+                 var fido2 = GetFido2Instance();
+                 var options = fido2.GetAssertionOptions(
                      existingCredentials,
                      UserVerificationRequirement.Preferred,
                      exts
@@ -198,7 +248,8 @@ namespace SecureAttendance.API.Controllers
                 if (storedCredential == null)
                     return BadRequest(new { error = "Unknown credential" });
 
-                var res = await _fido2.MakeAssertionAsync(
+                var fido2 = GetFido2Instance();
+                var res = await fido2.MakeAssertionAsync(
                     request.AssertionResponse,
                     options,
                     storedCredential.PublicKeyCOSE,

@@ -176,6 +176,104 @@ namespace SecureAttendance.API.Services
                 CurrentStreak = streak,
                 BestCourse = bestCourse
             };
+
+        }
+        
+
+        public async Task<CourseAttendanceStatistics> GetCourseAttendanceStatisticsAsync(string courseId)
+        {
+            var course = await _context.Courses.FindAsync(courseId);
+            if (course == null) return null;
+
+            var sessions = await _context.Sessions
+                .Where(s => s.CourseID == courseId)
+                .ToListAsync();
+
+            var totalSessions = sessions.Count;
+            var sessionIds = sessions.Select(s => s.SessionID).ToList();
+
+            var enrollments = await _context.CourseEnrollments
+                .Include(e => e.Student)
+                .Where(e => e.CourseID == courseId)
+                .ToListAsync();
+
+            var studentStats = new List<StudentCourseStat>();
+
+            foreach (var enrollment in enrollments)
+            {
+                var attendedCount = await _context.AttendanceRecords
+                    .Where(a => a.StudentID == enrollment.StudentID && sessionIds.Contains(a.SessionID))
+                    .CountAsync();
+
+                var absentCount = totalSessions - attendedCount;
+                var percentage = totalSessions > 0 ? (double)attendedCount / totalSessions * 100 : 0;
+
+                studentStats.Add(new StudentCourseStat
+                {
+                    StudentID = enrollment.StudentID,
+                    StudentName = $"{enrollment.Student.FirstName} {enrollment.Student.LastName}",
+                    AttendedSessions = attendedCount,
+                    AbsentSessions = absentCount,
+                    AttendancePercentage = Math.Round(percentage, 2)
+                });
+            }
+
+            return new CourseAttendanceStatistics
+            {
+                CourseName = course.CourseName,
+                TotalSessions = totalSessions,
+                TotalStudents = enrollments.Count,
+                StudentStats = studentStats
+            };
+        }
+
+        public async Task<StudentAttendanceSummary> GetStudentAttendanceSummaryAsync(string studentId)
+        {
+            var enrollments = await _context.CourseEnrollments
+                .Include(e => e.Course)
+                .Where(e => e.StudentID == studentId)
+                .ToListAsync();
+
+            var courseProgress = new List<CourseProgress>();
+            int totalAttendedAllCourses = 0;
+            int totalSessionsAllCourses = 0;
+
+            foreach (var enrollment in enrollments)
+            {
+                var totalSessions = await _context.Sessions
+                    .Where(s => s.CourseID == enrollment.CourseID)
+                    .CountAsync();
+
+                var attendedSessions = await _context.AttendanceRecords
+                    .Include(a => a.Session)
+                    .Where(a => a.StudentID == studentId && a.Session.CourseID == enrollment.CourseID)
+                    .CountAsync();
+
+                totalSessionsAllCourses += totalSessions;
+                totalAttendedAllCourses += attendedSessions;
+
+                var percentage = totalSessions > 0 ? (double)attendedSessions / totalSessions * 100 : 0;
+
+                courseProgress.Add(new CourseProgress
+                {
+                    CourseID = enrollment.CourseID,
+                    CourseName = enrollment.Course.CourseName,
+                    TotalSessions = totalSessions,
+                    AttendedSessions = attendedSessions,
+                    Percentage = Math.Round(percentage, 2)
+                });
+            }
+
+            var overallPercentage = totalSessionsAllCourses > 0 
+                ? (double)totalAttendedAllCourses / totalSessionsAllCourses * 100 
+                : 0;
+
+            return new StudentAttendanceSummary
+            {
+                TotalCourses = enrollments.Count,
+                OverallAttendance = Math.Round(overallPercentage, 2),
+                Courses = courseProgress
+            };
         }
     }
 }
