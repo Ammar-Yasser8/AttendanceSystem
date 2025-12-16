@@ -190,3 +190,97 @@ sequenceDiagram
     end
     deactivate Service
 ```
+
+## 4. Data Flow Diagrams (DFD)
+
+Data Flow Diagrams visualize the flow of information through the SecureAttendance system, identifying external entities, processes, and data stores.
+
+### Level 0 - Context Diagram
+
+The Context Diagram represents the entire system as a single process, showing its interactions with external entities.
+
+**Legend:**
+- **External Entity**: Square/Rectangle `[ ]`
+- **System/Process**: Rounded Rectangle/Oval `(( ))`
+
+```mermaid
+graph LR
+    %% External Entities (Square/Rectangle)
+    Student[Student]
+    Professor[Professor]
+    Admin[Admin]
+    
+    %% System (Rounded Rectangle/Oval)
+    System((SecureAttendance System))
+
+    %% Relationships
+    %% Student Inputs/Outputs
+    Student -- "Register Attendance" --> System
+    System -- "Personal Attendance Report" --> Student
+    
+    %% Professor Inputs/Outputs
+    Professor -- "Request Reports" --> System
+    System -- "Students Attendance, Attendance Report" --> Professor
+    
+    %% Admin Inputs/Outputs
+    Admin -- "Request Reports" --> System
+    System -- "Students Attendance, Attendance Report" --> Admin
+```
+
+### Level 1 - System Processes
+
+This diagram breaks down the main system into its primary subsystems (functional areas).
+
+**Legend:**
+- **External Entity**: Square/Rectangle `[ ]`
+- **Process**: Rounded Rectangle `( )`
+- **Data Store**: Cylinder `[( )]`
+
+```mermaid
+graph TD
+    %% Entities
+    Student[Student]
+    Professor[Professor]
+    Admin[Admin]
+    
+    %% Processes (Rounded Rectangles)
+    P1(1.0 Authentication)
+    P2(2.0 Course Management)
+    P3(3.0 Session Management)
+    P4(4.0 Attendance Tracking)
+    P5(5.0 Reporting)
+
+    %% Data Stores
+    DB[(Database)]
+
+    %% 1.0 Authentication
+    Student -->|Login Credentials| P1
+    Professor -->|Login Credentials| P1
+    Admin -->|Login Credentials| P1
+    P1 -->|Validate User| DB
+    DB -->|User Data| P1
+    P1 -->|Access Granted| Student
+    P1 -->|Access Granted| Professor
+    P1 -->|Access Granted| Admin
+
+    %% 4.0 Attendance Tracking (Register Attendance)
+    Student -->|Register Attendance (QR/FIDO)| P4
+    P4 -->|Verify| DB
+    P4 -->|Store Record| DB
+    DB -->|Confirmation| P4
+    P4 -->|Personal Attendance Report| Student
+
+    %% 5.0 Reporting (Request Reports)
+    Professor -->|Request Reports| P5
+    Admin -->|Request Reports| P5
+    P5 -->|Query Attendance| DB
+    DB -->|Attendance Data| P5
+    P5 -->|Students Attendance, Attendance Report| Professor
+    P5 -->|Students Attendance, Attendance Report| Admin
+
+    %% Course & Session Management (Context for completeness)
+    Professor -->|Manage Courses| P2
+    P2 -->|Save| DB
+    Professor -->|Manage Sessions| P3
+    P3 -->|Save| DB
+```
