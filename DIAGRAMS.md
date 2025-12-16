@@ -207,18 +207,19 @@ The Context Diagram represents the entire system as a single process, showing it
 graph LR
     %% External Entities (Square/Rectangle)
     Student[Student]
-    Professor[Professor]
+    Professor[Doctor]
     Admin[Admin]
     
-    %% System (Rounded Rectangle/Oval)
-    System((SecureAttendance System))
+    %% System (Rounded Rectangle with ID 0)
+    System(0<br/>SecureAttendance System)
+    style System rx:10,ry:10
 
     %% Relationships
     %% Student Inputs/Outputs
     Student -- "Register Attendance" --> System
     System -- "Personal Attendance Report" --> Student
     
-    %% Professor Inputs/Outputs
+    %% Doctor Inputs/Outputs
     Professor -- "Request Reports" --> System
     System -- "Students Attendance, Attendance Report" --> Professor
     
@@ -229,7 +230,7 @@ graph LR
 
 ### Level 1 - System Processes
 
-This diagram breaks down the main system into its primary subsystems (functional areas).
+This diagram breaks down the main system into its primary subsystems (functional areas) using standard DFD notation.
 
 **Legend:**
 - **External Entity**: Square/Rectangle `[ ]`
@@ -240,47 +241,54 @@ This diagram breaks down the main system into its primary subsystems (functional
 graph TD
     %% Entities
     Student[Student]
-    Professor[Professor]
+    Professor[Doctor]
     Admin[Admin]
     
-    %% Processes (Rounded Rectangles)
-    P1(1.0 Authentication)
-    P2(2.0 Course Management)
-    P3(3.0 Session Management)
-    P4(4.0 Attendance Tracking)
-    P5(5.0 Reporting)
+    %% Processes (Rounded Rectangles with IDs)
+    P1(1.0<br/>Authentication)
+    P2(2.0<br/>Course Management)
+    P3(3.0<br/>Session Management)
+    P4(4.0<br/>Attendance Tracking)
+    P5(5.0<br/>Reporting)
+    
+    %% Styling for "small curve" (rounded corners)
+    style P1 rx:10,ry:10
+    style P2 rx:10,ry:10
+    style P3 rx:10,ry:10
+    style P4 rx:10,ry:10
+    style P5 rx:10,ry:10
 
     %% Data Stores
     DB[(Database)]
 
     %% 1.0 Authentication
-    Student -->|Login Credentials| P1
-    Professor -->|Login Credentials| P1
-    Admin -->|Login Credentials| P1
-    P1 -->|Validate User| DB
-    DB -->|User Data| P1
-    P1 -->|Access Granted| Student
-    P1 -->|Access Granted| Professor
-    P1 -->|Access Granted| Admin
+    Student -->|"Login Credentials"| P1
+    Professor -->|"Login Credentials"| P1
+    Admin -->|"Login Credentials"| P1
+    P1 -->|"Validate User"| DB
+    DB -->|"User Data"| P1
+    P1 -->|"Access Granted"| Student
+    P1 -->|"Access Granted"| Professor
+    P1 -->|"Access Granted"| Admin
 
     %% 4.0 Attendance Tracking (Register Attendance)
-    Student -->|Register Attendance (QR/FIDO)| P4
-    P4 -->|Verify| DB
-    P4 -->|Store Record| DB
-    DB -->|Confirmation| P4
-    P4 -->|Personal Attendance Report| Student
+    Student -->|"Register Attendance (QR/FIDO)"| P4
+    P4 -->|"Verify"| DB
+    P4 -->|"Store Record"| DB
+    DB -->|"Confirmation"| P4
+    P4 -->|"Personal Attendance Report"| Student
 
     %% 5.0 Reporting (Request Reports)
-    Professor -->|Request Reports| P5
-    Admin -->|Request Reports| P5
-    P5 -->|Query Attendance| DB
-    DB -->|Attendance Data| P5
-    P5 -->|Students Attendance, Attendance Report| Professor
-    P5 -->|Students Attendance, Attendance Report| Admin
+    Professor -->|"Request Reports"| P5
+    Admin -->|"Request Reports"| P5
+    P5 -->|"Query Attendance"| DB
+    DB -->|"Attendance Data"| P5
+    P5 -->|"Students Attendance, Attendance Report"| Professor
+    P5 -->|"Students Attendance, Attendance Report"| Admin
 
     %% Course & Session Management (Context for completeness)
-    Professor -->|Manage Courses| P2
-    P2 -->|Save| DB
-    Professor -->|Manage Sessions| P3
-    P3 -->|Save| DB
+    Professor -->|"Manage Courses"| P2
+    P2 -->|"Save"| DB
+    Professor -->|"Manage Sessions"| P3
+    P3 -->|"Save"| DB
 ```
